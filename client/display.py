@@ -1,27 +1,43 @@
-"""Functions for formatting earthquake data for terminal display."""
+"""Functions for formatting and displaying earthquake data."""
 
 
 def format_earthquake(quake):
     """Format a single earthquake as a human-readable string.
 
     Args:
-        quake: A parsed earthquake dict with keys like magnitude, place, time.
+        quake: A parsed earthquake dictionary.
 
     Returns:
-        A formatted string for display in the terminal.
-        Example: "M 6.2  |  45km NNE of Hualien City, Taiwan  |  2024-04-03 00:58 UTC"
+        A formatted string containing magnitude, place, and time.
     """
-    pass
+    magnitude = quake.get("magnitude")
+    place = quake.get("place") or "Unknown location"
+    time = quake.get("time") or "Unknown time"
+
+    if magnitude is None:
+        magnitude = "Unknown"
+
+    return f"M {magnitude}  |  {place}  |  {time}"
 
 
 def display_earthquakes(quakes):
-    """Print a formatted list of earthquakes to the terminal.
-
-    Should include a header with the count of results, then each earthquake
-    formatted using format_earthquake(). If the list is empty, print a
-    "no results" message instead.
+    """Display a list of earthquakes in the terminal.
 
     Args:
-        quakes: List of parsed earthquake dicts.
+        quakes: A list of parsed earthquake dictionaries.
     """
-    pass
+    if not quakes:
+        print("No earthquakes found")
+        return
+
+    count = len(quakes)
+
+    if count == 1:
+        print("Found 1 earthquake")
+    else:
+        print(f"Found {count} earthquakes")
+
+    print("-" * 80)
+
+    for quake in quakes:
+        print(format_earthquake(quake))

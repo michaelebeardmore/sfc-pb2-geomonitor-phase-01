@@ -1,39 +1,46 @@
-"""GeoMonitor CLI — Phase I entry point."""
+"""GeoMonitor — Earthquake Tracker."""
+
+import requests
 
 from usgs_client import fetch_earthquakes
 
+from earthquake import (
+    parse_earthquake,
+    filter_by_magnitude,
+    filter_by_keyword
+)
+
+from display import display_earthquakes
+
 
 def run():
-    """Fetch earthquake data from the USGS and display results."""
+    """Run the GeoMonitor earthquake tracking application."""
+
     print("GeoMonitor — Earthquake Tracker")
     print("=" * 40)
 
-    # Fetch raw earthquake data from the USGS API
-    raw_features = fetch_earthquakes(time_period="day")
+    try:
+        raw_features = fetch_earthquakes(time_period="day")
 
-    print(f"\nFetched {len(raw_features)} earthquake records from USGS.\n")
+    except requests.exceptions.Timeout:
+        print("Error: The USGS request timed out (timeout).")
+        return
 
-    # TODO: Parse each raw feature into a simplified earthquake dict
-    #       using parse_earthquake() from earthquake.py
+    except requests.exceptions.ConnectionError:
+        print("Error: Connection failed. Could not connect to the USGS.")
+        return
 
-    # TODO: Apply filters (by magnitude, by keyword)
-    #       using filter functions from earthquake.py
+    except requests.exceptions.HTTPError as error:
+        print(f"Error: USGS HTTP request failed: {error}")
+        return
 
-    # TODO: Display the results using functions from display.py
+    quakes = []
 
-    # TODO: Handle errors gracefully if the USGS API is unavailable
-    #       (currently the app will crash on network failures)
+    for feature in raw_features:
+        quake = parse_earthquake(feature)
+        quakes.append(quake)
 
-    # For now, show a sample of the raw data so you can see what you're working with
-    if raw_features:
-        sample = raw_features[0]
-        print("Sample raw feature (you'll transform these into something readable):")
-        print(f"  ID:        {sample.get('id', 'N/A')}")
-        print(f"  Magnitude: {sample['properties'].get('mag', 'N/A')}")
-        print(f"  Place:     {sample['properties'].get('place', 'N/A')}")
-        print(f"  Time (ms): {sample['properties'].get('time', 'N/A')}")
-        print()
-        print("Run 'pytest' to see which tests are waiting for you!")
+    display_earthquakes(quakes)
 
 
 if __name__ == "__main__":

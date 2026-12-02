@@ -1,5 +1,7 @@
 """Pure functions for parsing, filtering, and sorting earthquake data."""
 
+from datetime import datetime, timezone
+
 
 def parse_earthquake(feature):
     """Convert a raw USGS GeoJSON feature into a simplified earthquake dict.
@@ -21,7 +23,21 @@ def parse_earthquake(feature):
             - latitude (float): Latitude of the epicenter
             - url (str): Link to the USGS event page
     """
-    pass
+    timestamp = feature["properties"]["time"] / 1000
+
+    readable_time = datetime.fromtimestamp(
+        timestamp, tz=timezone.utc
+    ).strftime("%Y-%m-%d %H:%M UTC")
+
+    return {
+        "id": feature["id"],
+        "magnitude": feature["properties"]["mag"],
+        "place": feature["properties"]["place"],
+        "time": readable_time,
+        "longitude": feature["geometry"]["coordinates"][0],
+        "latitude": feature["geometry"]["coordinates"][1],
+        "url": feature["properties"]["url"]
+    }
 
 
 def filter_by_magnitude(quakes, min_mag):
@@ -34,7 +50,15 @@ def filter_by_magnitude(quakes, min_mag):
     Returns:
         A new list containing only earthquakes with magnitude >= min_mag.
     """
-    pass
+    results = []
+
+    for quake in quakes:
+        magnitude = quake.get("magnitude")
+
+        if magnitude is not None and magnitude >= min_mag:
+            results.append(quake)
+
+    return results
 
 
 def filter_by_keyword(quakes, keyword):
@@ -48,4 +72,12 @@ def filter_by_keyword(quakes, keyword):
     Returns:
         A new list containing only earthquakes whose place contains the keyword.
     """
-    pass
+    results = []
+
+    for quake in quakes:
+        place = quake.get("place") or ""
+
+        if keyword.lower() in place.lower():
+            results.append(quake)
+
+    return results
